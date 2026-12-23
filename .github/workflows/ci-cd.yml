@@ -66,13 +66,16 @@ jobs:
           cache-from: type=gha,scope=pingradar-support-ai
           cache-to: type=gha,mode=max,scope=pingradar-support-ai
 
-  # 3. Независимый деплой ТОЛЬКО ai-service на VPS (uptime-project не пересобирается)
+  # 3. Независимый деплой микросервиса в /opt/pingradar-support-ai на VPS
   deploy-vps:
     name: Deploy ai-service to VPS
     needs: build-and-push
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Check VPS secrets
         id: check_secrets
         env:
@@ -86,24 +89,52 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Rolling update ai-service via SSH
+      - name: Decrypt secrets/prod.env.enc via SOPS
+        id: decrypt_env
+        if: steps.check_secrets.outputs.ready == 'true'
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: |
+          if [ -z "$SOPS_AGE_KEY" ] || [ ! -f secrets/prod.env.enc ]; then
+            echo "SOPS_AGE_KEY or secrets/prod.env.enc is missing — skipping .env sync."
+            exit 0
+          fi
+          curl -fsSL https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.linux.amd64 -o /tmp/sops
+          chmod +x /tmp/sops
+          PROD_ENV_B64=$(/tmp/sops --decrypt --input-type dotenv --output-type dotenv secrets/prod.env.enc | base64 -w0)
+          echo "::add-mask::$PROD_ENV_B64"
+          echo "prod_env_b64=$PROD_ENV_B64" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy standalone microservice via SSH
         if: steps.check_secrets.outputs.ready == 'true'
         uses: appleboy/ssh-action@v1.2.0
         env:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROD_ENV_B64: ${{ steps.decrypt_env.outputs.prod_env_b64 }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_PORT || 22 }}
-          envs: GHCR_USER,GHCR_TOKEN
+          envs: GHCR_USER,GHCR_TOKEN,PROD_ENV_B64
           script: |
             set -e
-            cd /opt/pingradar
+            mkdir -p /opt/pingradar-support-ai
+            if [ ! -d /opt/pingradar-support-ai/.git ]; then
+              git clone https://github.com/daniilchernov2007/pingradar-support-ai.git /opt/pingradar-support-ai
+            fi
+            cd /opt/pingradar-support-ai
+            git fetch origin main
+            git reset --hard origin/main
+            if [ -n "$PROD_ENV_B64" ]; then
+              echo "$PROD_ENV_B64" | base64 -d > /opt/pingradar-support-ai/.env
+              chmod 600 /opt/pingradar-support-ai/.env
+            fi
+            docker network inspect pingradar_net >/dev/null 2>&1 || docker network create pingradar_net
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
             docker compose pull ai-service
-            docker compose up -d --no-build ai-service
+            docker compose up -d --no-build --remove-orphans
             docker image prune -f
             sleep 3
-            docker compose ps ai-service
+            docker compose ps

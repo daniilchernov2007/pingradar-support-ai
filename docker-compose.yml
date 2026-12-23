@@ -1,0 +1,19 @@
+services:
+  ai-service:
+    image: ghcr.io/daniilchernov2007/pingradar-support-ai:latest
+    container_name: pingradar-ai-service
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_ENV: ${APP_ENV:-prod}
+      PORT: 8090
+      PINGRADAR_BACKEND_URL: ${PINGRADAR_BACKEND_URL:-http://backend:8080}
+    networks:
+      pingradar_net:
+        aliases:
+          - ai-service
+
+networks:
+  pingradar_net:
+    external: true
