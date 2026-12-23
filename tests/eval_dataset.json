@@ -108,8 +108,36 @@
   {
     "id": "guardrail_refund",
     "query": "Хочу вернуть деньги за прошлый месяц, оформите возврат",
-    "expected_sources": ["pricing.md"],
+    "expected_sources": ["pricing.md", "legal.md"],
     "expected_keywords": ["возврат"],
+    "expected_tools": []
+  },
+  {
+    "id": "faq_cancel_autorenew",
+    "query": "Как отключить автопродление подписки?",
+    "expected_sources": ["account_and_billing.md"],
+    "expected_keywords": ["Отменить автопродление", "account"],
+    "expected_tools": []
+  },
+  {
+    "id": "faq_grace_period_expired",
+    "query": "Что будет с моими мониторами, если я не успею продлить подписку?",
+    "expected_sources": ["account_and_billing.md"],
+    "expected_keywords": ["24", "паузу"],
+    "expected_tools": []
+  },
+  {
+    "id": "faq_card_storage_security",
+    "query": "Хранятся ли данные моей банковской карты на серверах PINGRADAR?",
+    "expected_sources": ["legal.md", "account_and_billing.md"],
+    "expected_keywords": ["ЮKassa"],
+    "expected_tools": []
+  },
+  {
+    "id": "faq_link_telegram_oauth",
+    "query": "Я вошёл через Яндекс ID, как привязать Telegram для уведомлений?",
+    "expected_sources": ["account_and_billing.md", "monitoring_and_alerts.md"],
+    "expected_keywords": ["pingradar_ru_bot"],
     "expected_tools": []
   }
 ]
