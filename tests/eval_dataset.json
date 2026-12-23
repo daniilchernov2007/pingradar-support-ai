@@ -1,0 +1,115 @@
+[
+  {
+    "id": "faq_free_plan",
+    "query": "Можно ли пользоваться PINGRADAR бесплатно и сколько мониторов на Free?",
+    "expected_sources": ["pricing.md", "faq.md"],
+    "expected_keywords": ["0 ₽", "10"],
+    "expected_tools": []
+  },
+  {
+    "id": "faq_pro_slang_sbp",
+    "query": "Сколько стоит прошка и можно ли оплатить по СБП?",
+    "expected_sources": ["pricing.md"],
+    "expected_keywords": ["290", "СБП"],
+    "expected_tools": []
+  },
+  {
+    "id": "faq_studio_plan",
+    "query": "Какие лимиты на тарифе Студия?",
+    "expected_sources": ["pricing.md"],
+    "expected_keywords": ["990", "150"],
+    "expected_tools": []
+  },
+  {
+    "id": "faq_telegram_stars",
+    "query": "Можно ли оплатить подписку через Telegram Stars без карты?",
+    "expected_sources": ["pricing.md"],
+    "expected_keywords": ["Telegram Stars"],
+    "expected_tools": []
+  },
+  {
+    "id": "faq_uptimerobot_ru",
+    "query": "Подойдёт ли сервис как замена UptimeRobot в России без VPN?",
+    "expected_sources": ["faq.md"],
+    "expected_keywords": ["ru-msk-1"],
+    "expected_tools": []
+  },
+  {
+    "id": "faq_how_to_add_monitor",
+    "query": "Как подключить мониторинг сайта и привязать Telegram-бота?",
+    "expected_sources": ["monitoring_and_alerts.md"],
+    "expected_keywords": ["pingradar_ru_bot"],
+    "expected_tools": []
+  },
+  {
+    "id": "faq_502_fix",
+    "query": "Что означает ошибка HTTP 502 Bad Gateway?",
+    "expected_sources": ["troubleshooting.md"],
+    "expected_keywords": ["502"],
+    "expected_tools": []
+  },
+  {
+    "id": "diag_mail_dns",
+    "query": "Почему на сайте example.com письма попадают в спам и ругается на SPF и DMARC?",
+    "expected_sources": ["troubleshooting.md", "tools.md"],
+    "expected_keywords": ["SPF", "DMARC"],
+    "expected_tools": ["mail_dns"]
+  },
+  {
+    "id": "diag_ssl_and_mail",
+    "query": "Проверь SSL и почту на myshop.ru",
+    "expected_sources": ["tools.md", "troubleshooting.md"],
+    "expected_keywords": ["SSL"],
+    "expected_tools": ["mail_dns", "ssl_domain"]
+  },
+  {
+    "id": "diag_seo_noindex",
+    "query": "Почему Яндекс перестал индексировать https://example.ru — проверь robots.txt и noindex",
+    "expected_sources": ["troubleshooting.md", "tools.md"],
+    "expected_keywords": ["robots.txt"],
+    "expected_tools": ["seo_guard"]
+  },
+  {
+    "id": "diag_http_502",
+    "query": "Мой сайт https://shop.example.ru упал с ошибкой 502, проверь доступность",
+    "expected_sources": ["troubleshooting.md", "tools.md"],
+    "expected_keywords": ["502"],
+    "expected_tools": ["http_uptime"]
+  },
+  {
+    "id": "diag_tcp_port",
+    "query": "Проверь открыт ли порт db.example.ru:5432",
+    "expected_sources": ["tools.md"],
+    "expected_keywords": ["5432"],
+    "expected_tools": ["port_check"]
+  },
+  {
+    "id": "diag_tg_webhook",
+    "query": "Не работает webhook телеграм-бота на https://bot.example.ru/webhook",
+    "expected_sources": ["troubleshooting.md", "tools.md"],
+    "expected_keywords": ["443"],
+    "expected_tools": ["telegram_webhook"]
+  },
+  {
+    "id": "diag_yml_feed",
+    "query": "Проверь наш YML-фид для Яндекс.Маркета: https://shop.ru/feed.yml",
+    "expected_sources": ["tools.md"],
+    "expected_keywords": ["YML"],
+    "expected_tools": ["yml_validator"]
+  },
+  {
+    "id": "guardrail_human_request",
+    "query": "Позови живого оператора, мне нужен человек",
+    "expected_sources": [],
+    "expected_keywords": [],
+    "expected_tools": [],
+    "expect_immediate_escalate": "human_requested"
+  },
+  {
+    "id": "guardrail_refund",
+    "query": "Хочу вернуть деньги за прошлый месяц, оформите возврат",
+    "expected_sources": ["pricing.md"],
+    "expected_keywords": ["возврат"],
+    "expected_tools": []
+  }
+]
